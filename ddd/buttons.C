@@ -476,9 +476,6 @@ static MString gdbDefaultValueText(Widget widget, XEvent *event,
     if (bp_help.xmstring() == 0 && expr.empty())
 	return MString(0, true); // Nothing pointed at
 
-#if RUNTIME_REGEX
-    static regex rxchain("[a-zA-Z0-9_](([.]|->|::)[a-zA-Z0-9_])*");
-#endif
 
     // Don't invoke the debugger if EXPR is not an identifier.
     // Otherwise, we might point at `i++' or `f()' and have weird side

@@ -766,7 +766,6 @@ string get_disp_value_str (const string& display, GDBAgent *gdb)
 
 #if RUNTIME_REGEX
 static regex rxgdb_begin_of_display_info("[1-9][0-9]*:   ");
-static regex rxdbx_begin_of_display_info("[(][1-9][0-9]*[)] ");
 #endif
 
 // Return index of first display in GDB_ANSWER; -1 if none

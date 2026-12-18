@@ -553,9 +553,6 @@ void DispValue::init(DispValue *parent, int depth, string& value,
 			member_prefix.contains(')', -1))
 			member_prefix = unquote(member_prefix);
 
-#if RUNTIME_REGEX
-		    static regex rxchain("[-a-zA-Z0-9::_>.`]+");
-#endif
 		    if (member_prefix.matches(rxchain))
 		    {
 			// Simple chain of identifiers - prepend `->'

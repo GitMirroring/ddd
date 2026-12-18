@@ -106,21 +106,17 @@ const regex rxalphanum			(rx_matcher, (void *)"06");
 
 const regex rxarglist			(rx_matcher, (void *)"07");
 const regex rxat			(rx_matcher, (void *)"08");
-const regex rxblank			(rx_matcher, (void *)"09");
 const regex rxblanks			(rx_matcher, (void *)"10");
 const regex rxblanks_or_tabs		(rx_matcher, (void *)"11");
 const regex rxbreak_cmd			(rx_matcher, (void *)"12");
 const regex rxcd_cmd			(rx_matcher, (void *)"13");
 const regex rxcore			(rx_matcher, (void *)"15");
 const regex rxcore_cmd			(rx_matcher, (void *)"16");
-const regex rxcrlf			(rx_matcher, (void *)"17");
 const regex rxdata			(rx_matcher, (void *)"18");
 const regex rxdbx_begin_of_display	(rx_matcher, (void *)"19");
 const regex rxdbx_scope			(rx_matcher, (void *)"21");
-const regex rxdbxframe			(rx_matcher, (void *)"22");
 const regex rxdep			(rx_matcher, (void *)"29");
 const regex rxdisable			(rx_matcher, (void *)"30");
-const regex rxdisplay			(rx_matcher, (void *)"31");
 const regex rxdisplay_cmd		(rx_matcher, (void *)"32");
 const regex rxdisplay_cmd_and_args	(rx_matcher, (void *)"33");
 const regex rxdotdot			(rx_matcher, (void *)"35");
@@ -183,7 +179,6 @@ const regex rxrefresh_cmd		(rx_matcher, (void *)"83");
 const regex rxreturn			(rx_matcher, (void *)"84");
 const regex rxrun_cmd			(rx_matcher, (void *)"85");
 const regex rxrunning_cmd		(rx_matcher, (void *)"86");
-const regex rxselect			(rx_matcher, (void *)"87");
 const regex rxsep			(rx_matcher, (void *)"89");
 const regex rxset1_cmd			(rx_matcher, (void *)"90");
 const regex rxset2_cmd			(rx_matcher, (void *)"91");
@@ -227,15 +222,23 @@ const regex rxset3_cmd                  (rx_matcher, (void *)"C2");
 const regex rxperlprompt                (rx_matcher, (void *)"C3");
 const regex rxperlpos                   (rx_matcher, (void *)"C4");
 const regex rxperlref                   (rx_matcher, (void *)"C5");
-const regex rxenter_file_name           (rx_matcher, (void *)"C6");
 const regex rxcont_cmd                  (rx_matcher, (void *)"C8");
 const regex rxbashprompt                (rx_matcher, (void *)"C9");
 const regex rxbashpos                   (rx_matcher, (void *)"D0");
 const regex rxmakeprompt                (rx_matcher, (void *)"D3");
 const regex rxmakepos                   (rx_matcher, (void *)"D4");
-const regex rxpyprompt                  (rx_matcher, (void *)"D5");
 const regex rxfixednum                  (rx_matcher, (void *)"D7");
 const regex rxstring                    (rx_matcher, (void *)"D8");
 const regex rxint_dot_int		(rx_matcher, (void *)"D9");
 
+#endif
+
+#if RUNTIME_REGEX
+#include "regexps.h"
+
+// Runtime regexps used in more than one file.
+// Each must be identical to the rule with the same name in rxscan.L.
+
+// B3: a chain of identifiers like `a.b->c::d'
+const regex rxchain("(::|`)?" STANDARD_IDENTFIER "(([.]|->|::|`)" STANDARD_IDENTFIER ")*");
 #endif

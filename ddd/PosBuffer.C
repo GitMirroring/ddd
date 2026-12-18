@@ -37,8 +37,6 @@ char PosBuffer_rcsid[] =
 
 // DDD includes
 #include "AppData.h"
-
-#define _DDD_PosBuffer_C
 #include "PosBuffer.h"
 
 #include "comm-manag.h"
@@ -52,8 +50,8 @@ char PosBuffer_rcsid[] =
 
 #if RUNTIME_REGEX
 // A regex for C addresses ("0xdead") and Modula-2 addresses ("0BEEFH");
-regex rxaddress(RXADDRESS);
-regex rxaddress_start(RXADDRESS_START);
+const regex rxaddress(RXADDRESS);
+const regex rxaddress_start(RXADDRESS_START);
 #endif
 
 
@@ -747,10 +745,7 @@ void PosBuffer::filter_jdb(string& answer)
 		string class_name = line.from(class_index);
 		class_name = class_name.before('(');
 		strip_trailing_space(class_name);
-#if RUNTIME_REGEX
-                static regex rxchain("[-a-zA-Z0-9::_>.`]+");
-#endif
-		if (class_name.contains('.') && 
+		if (class_name.contains('.') &&
 		    class_name.matches(rxchain))
 		{
 		    // Strip method
@@ -870,7 +865,7 @@ void PosBuffer::filter_make(string& answer)
 	    strip_trailing_space(line);
 		    
 #if RUNTIME_REGEX
-	    static regex rxmakepos("(<-|->|\+\+|--)?[ \t]*[(][^:]*:[0-9][0-9]*[)]");
+	    static regex rxmakepos("(<-|->|\\+\\+|--)?[ \t]*[(][^:]*:[1-9][0-9]*[)].*");
 #endif
 	    if (line.matches(rxmakepos))
 	    {

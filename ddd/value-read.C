@@ -252,9 +252,6 @@ static DispValueType _determine_type (string& valuefull)
 	return Pointer;
     }
 
-#if RUNTIME_REGEX
-        static regex rxchain("[-a-zA-Z0-9::_>.`]+");
-#endif
     // In GDB and JDB, Java pointers may be printed as `[TYPE]@ADDR'
     int at_index = value.index('@');
     if (at_index >= 0)

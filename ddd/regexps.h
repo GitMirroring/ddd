@@ -45,7 +45,6 @@ extern const regex rxat;
 extern const regex rxbashpos;
 extern const regex rxbashprompt;
 extern const regex rxbashref;
-extern const regex rxblank;
 extern const regex rxblanks;
 extern const regex rxblanks_or_tabs;
 extern const regex rxbreak_cmd;
@@ -54,23 +53,19 @@ extern const regex rxchain;
 extern const regex rxcont_cmd;
 extern const regex rxcore;
 extern const regex rxcore_cmd;
-extern const regex rxcrlf;
 extern const regex rxdata;
 extern const regex rxdbx_baseclass;
 extern const regex rxdbx_begin_of_display;
 extern const regex rxdbx_scope;
-extern const regex rxdbxframe;
 extern const regex rxdefine_cmd;
 extern const regex rxdep;
 extern const regex rxdisable;
-extern const regex rxdisplay;
 extern const regex rxdisplay_cmd;
 extern const regex rxdisplay_cmd_and_args;
 extern const regex rxdotdot;
 extern const regex rxdouble;
 extern const regex rxdown_cmd;
 extern const regex rxenable;
-extern const regex rxenter_file_name;
 extern const regex rxfile_cmd;
 extern const regex rxfilepath;
 extern const regex rxfilepos;
@@ -122,7 +117,6 @@ extern const regex rxperlprompt;
 extern const regex rxperlref;
 extern const regex rxprocess1;
 extern const regex rxprompt;
-extern const regex rxpyprompt;
 extern const regex rxq;
 extern const regex rxreference;
 extern const regex rxrefresh_cmd;
@@ -130,7 +124,6 @@ extern const regex rxrepeats;
 extern const regex rxreturn;
 extern const regex rxrun_cmd;
 extern const regex rxrunning_cmd;
-extern const regex rxselect;
 extern const regex rxsep;
 extern const regex rxset1_cmd;
 extern const regex rxset2_cmd;
@@ -156,6 +149,14 @@ extern const regex rxvtable;
 extern const regex rxvtable_entries;
 extern const regex rxwhen;
 extern const regex rxwhite;
+
+#else // RUNTIME_REGEX
+
+// A `standard' identifier, including Perl identifiers.
+// Same as {I} in rxscan.L.
+#define STANDARD_IDENTFIER "([A-Za-z_$@%][A-Za-z0-9_$]*|[$]([^ \n\t\f]|[0-9]+))"
+
+extern const regex rxchain;
 
 #endif // !RUNTIME_REGEX
 

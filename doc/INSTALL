@@ -273,20 +273,6 @@ To run DDD, you need:
 
        GDB also supports WDB, a GDB variant found on HP-UX systems.
 
-     - As an alternative to GDB, DDD also supports the DBX debugger as
-       found on SUN, Compaq, DEC, AIX, and IRIX systems.  DDD adapts
-       automatically to a wide range of DBX variants.
-
-       Note: In DDD, GDB support is better than DBX support.  Try GDB first.
-
-     - As an alternative to GDB, DDD also supports the `ladebug'
-       debugger as found on some Compaq and DEC systems.  This is useful
-       if you use a compiler that is better supported by `ladebug' than
-       by GDB.
-
-       Note: In DDD, GDB support is better than `ladebug' support.
-       Try GDB first.
-
      - To debug Bash programs, you will need a version of Bash that
        has the debugger extensions compiled in and the bash debugger,
        bashdb. Get bashdb from
@@ -307,10 +293,6 @@ To run DDD, you need:
        installed "make" is called usually called "remake". Get
        the GNU Make + debugger from 
        http://bashdb.sourceforge.net/remake/
-
-     - To debug Python programs, DDD supports an extended version 
-       of the stock Python debugger called PYDB. Get pydb from 
-       the download link at http://bashdb.sourceforge.net/pydb/
 
      **** PLEASE NOTE:
      Other than GDB, no testing of the other debug engines has been 

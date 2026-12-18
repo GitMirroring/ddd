@@ -341,20 +341,6 @@ static bool has_hashbang(const string& file_name, const string& pattern)
     return line.contains(pattern);
 }
 
-// A Python file is a standard source file which ends in '.py'
-bool is_python_file(const string& file_name)
-{
-    if (!is_source_file(file_name))
-	return false;
-
-    if (file_name.contains(".py", -1) || 
-	file_name.contains(".python", -1) || 
-	has_hashbang(file_name, "python"))
-	return true;
-
-    return false;
-}
-
 // A Perl file is a standard source file which ends in '.pl' or `.pm'
 bool is_perl_file(const string& file_name)
 {
@@ -397,19 +383,6 @@ bool is_make_file(const string& file_name)
 	|| file_name.contains("GNUMakefile", -1)
 	|| file_name.contains("Makefile", -1)
         || file_name.contains("makefile", -1))
-	return true;
-
-    return false;
-}
-
-// A PHP file is a standard source file which ends in '.php' or `.php4'
-bool is_php_file(const string& file_name)
-{
-    if (!is_source_file(file_name))
-	return false;
-
-    if (file_name.contains(".php", -1) || 
-	file_name.contains(".php4", -1))
 	return true;
 
     return false;

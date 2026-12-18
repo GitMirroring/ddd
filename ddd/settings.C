@@ -917,8 +917,6 @@ static EntryType entry_type(DebuggerType type,
 			    const string& value)
 {
 #if RUNTIME_REGEX
-    static regex rxnonzero1("no[nt][ -]?(0|zero|null)");
-    static regex rxnonzero2("!= *(0|zero|null)");
     static regex rxfixednum("[0-9]+(\\.[0-9]+)?");
     static regex rxstring("\".*\"");
 #endif

@@ -68,12 +68,6 @@ bool is_bash_file(const string& file_name);
 // True if FILE_NAME is a MAKE file
 bool is_make_file(const string& file_name);
 
-// True if FILE_NAME is a PHP file
-bool is_php_file(const string& file_name);
-
-// True if FILE_NAME is a PYTHON file
-bool is_python_file(const string& file_name);
-
 // True if FILE_NAME is a directory
 bool is_directory(const string& file_name);
 

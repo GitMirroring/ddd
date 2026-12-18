@@ -129,24 +129,11 @@ fi
 dnl
 dnl The debugger.
 dnl
-dnl AC_CHECK_PROGS(DEBUGGER, gdb wdb dbx ladebug xdb jdb)dnl
-AC_CHECK_PROGS(DEBUGGER, gdb dbx)dnl
+AC_CHECK_PROGS(DEBUGGER, gdb)dnl
+DEBUGGER_OPTION=""
 case "$DEBUGGER" in
-*gdb*) DEBUGGER_OPTION="";;
-dnl *wdb*) DEBUGGER_OPTION="--wdb";;
-*dbx*) DEBUGGER_OPTION="--dbx";;
-dnl *ladebug*) DEBUGGER_OPTION="--ladebug";;
-dnl *xdb*) DEBUGGER_OPTION="--xdb";;
-dnl *jdb*) DEBUGGER_OPTION="--jdb";;
-esac
-case "$DEBUGGER" in
-gdb) ;;
-dnl wdb) ;;
-dbx) ;;
-dnl ladebug) ;;
-dnl xdb) ;;
-dnl jdb) ;;
-*)   DEBUGGER_OPTION="$DEBUGGER_OPTION --debugger $DEBUGGER";
+""|gdb) ;;
+*)      DEBUGGER_OPTION="--debugger $DEBUGGER";;
 esac
 AC_SUBST(DEBUGGER_OPTION)dnl
 dnl

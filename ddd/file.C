@@ -1754,7 +1754,6 @@ void gdbOpenSourceCB(Widget w, XtPointer, XtPointer)
     else
     {
 	// JDB works well without executable
-	// PYDB doesn't use an executable
     }
 }
 

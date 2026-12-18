@@ -79,7 +79,6 @@ bool GDBAgent_GDB::ends_with_prompt (const string& ans)
     if (answer.contains("\032\032prompt\n", -1))
         return true;
 
-    // DUPLICATED FROM GDBAgent_DBX::ends_with_prompt()
     // Any line ending in `(gdb) ' or `(dbx) ' is a prompt.
     int i = answer.length() - 1;
     if (i < 0 || answer[i] != ' ')

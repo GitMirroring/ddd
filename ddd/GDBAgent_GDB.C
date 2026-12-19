@@ -222,10 +222,7 @@ string GDBAgent_GDB::debug_command(const char *program, string args) const
     if (!args.empty() && !args.contains(' ', 0))
 	args.prepend(' ');
 
-    if (is_windriver_gdb())
-	return "load " + quote_file(program);
-    else
-	return "file " + quote_file(program);
+    return "file " + quote_file(program);
 }
 
 string GDBAgent_GDB::signal_command(int sig) const

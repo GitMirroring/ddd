@@ -175,7 +175,6 @@ protected:
     bool _has_examine_command;
     bool _has_attach_command;
     bool _has_debug_command;
-    bool _is_windriver_gdb;
     bool _has_unwatch_command;
     bool _break_info_has_address;
     bool _break_info_has_function;
@@ -343,10 +342,6 @@ public:
     // True if debugger has `debug' command
     bool has_debug_command() const   { return _has_debug_command; }
     bool has_debug_command(bool val) { return _has_debug_command = val; }
-
-    // True if debugger is the Windriver variant of GDB
-    bool is_windriver_gdb() const   { return _is_windriver_gdb; }
-    bool is_windriver_gdb(bool val) { return _is_windriver_gdb = val; }
 
     // True if debugger has 'unwatch' command
     bool has_unwatch_command() const   { return _has_unwatch_command; }

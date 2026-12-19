@@ -227,7 +227,6 @@ public:
     int      n_refresh_user;	       // # of user displays to refresh
 
     bool     config_program_language;  // try 'show language'
-    bool     config_gdb_version;       // try 'show version'
 
     OACProc  user_callback;	       // callback
     void     *user_data;	       // user data
@@ -260,7 +259,6 @@ public:
 	  n_refresh_user(0),
 
 	  config_program_language(false),
-	  config_gdb_version(false),
 
 	  user_callback(0),
 	  user_data(0)
@@ -411,8 +409,6 @@ void start_gdb()
 	extra_data->refresh_initial_line = true;
 	cmds.push_back("show language");
 	extra_data->config_program_language = true;
-	cmds.push_back("show version");
-	extra_data->config_gdb_version = true;
 	cmds.push_back("pwd");
 	extra_data->refresh_pwd = true;
 	cmds.push_back("info breakpoints");
@@ -1004,15 +1000,6 @@ void send_gdb_command(string cmd,
 	    cmd_data->filter_disp = Filter;
 	cmd_data->new_exec_pos = true;
 
-	// If this is windriver's gdb, add an additional command to
-	// force it to report the current execution position when
-	// execution stops.
-    	if (gdb->is_windriver_gdb())
-	{
-	    extra_data->refresh_frame       = true;
-	    extra_data->refresh_pc	    = true;
-	}
-
 	if (is_pc_cmd(cmd))
 	{
 	    extra_data->refresh_frame = true;
@@ -1327,7 +1314,6 @@ void send_gdb_command(string cmd,
 
     assert(extra_data->n_init == 0);
     assert(!extra_data->config_program_language);
-    assert(!extra_data->config_gdb_version);
 
     // Annotate state
     if (extra_data->refresh_breakpoints)
@@ -2284,11 +2270,6 @@ static void process_config_program_language(const string& lang)
     gdb->program_language(lang);
 }
 
-static void process_config_gdb_version(const string& answer)
-{
-    string a = downcase(answer);
-    gdb->is_windriver_gdb(a.contains("vxworks") || a.contains("wind river"));
-}
 
 
 
@@ -2317,7 +2298,7 @@ static void FindSourceCB(const string& answer, void *)
     }
 
     string current_file = source_view->file_of_cursor().before(':');
-    if (current_file.empty() || gdb->is_windriver_gdb())
+    if (current_file.empty())
 	gdb_command(string("list ") + init_symbol, FindSourceCB, 0, false, true);
 }
 
@@ -2412,9 +2393,6 @@ static void extra_completed (std::vector<string>& answers,
 
     if (extra_data->config_program_language)
 	process_config_program_language(answers[qu_count++]);
-
-    if (extra_data->config_gdb_version)
-	process_config_gdb_version(answers[qu_count++]);
 
     if (extra_data->refresh_pwd)
 	source_view->process_pwd(answers[qu_count++]);

@@ -6947,6 +6947,7 @@ static void setup_version_info()
     s += "To start, select `Help->What Now?'.";
     XmTextSetString(SourceView::source(), s);
 #else
+    private_gdb_output = true;
     XmTextSetString(gdb_w, XMST(
                     "GNU " DDD_NAME " " DDD_VERSION " (" DDD_HOST "), "
                     "by Dorothea L\303\274tkehaus and Andreas Zeller,\n"
@@ -6959,6 +6960,8 @@ static void setup_version_info()
                     "Universit\303\244t des Saarlandes, Germany.\n"
                     "Copyright \302\251 2001-2026 "
                     "Free Software Foundation, Inc.\n"));
+    promptPosition = XmTextGetLastPosition(gdb_w);
+    private_gdb_output = false;
 #endif
 }
 

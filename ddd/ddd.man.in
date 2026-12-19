@@ -40,7 +40,6 @@
 .B @ddd@
 .RB "[\|" \-\-help "\|]"
 .RB "[\|" \-\-gdb "\|]"
-.RB "[\|" \-\-wdb "\|]"
 .RB "[\|" \-\-jdb "\|]"
 .RB "[\|" \-\-perl "\|]"
 .RB "[\|" \-\-debugger
@@ -193,9 +192,6 @@ debugging.
 .TP
 .B \-\-version
 Show the \s-1@DDD@\s+1 version and exit.
-.TP
-.B \-\-wdb
-Run the \s-1WDB\s+1 debugger as inferior debugger.
 .PP
 A full list of options, including important options of the inferior
 debugger, can be found in the \s-1@DDD@\s+1 manual.
@@ -205,7 +201,6 @@ debugger, can be found in the \s-1@DDD@\s+1 manual.
 .\" ---------------
 .BR X (1),
 .BR gdb (1),
-.BR wdb (1),
 .BR perldebug (1)
 .PP
 .RB "`\|" ddd "\|'"

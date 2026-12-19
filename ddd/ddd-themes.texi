@@ -72,7 +72,7 @@
     /Title (Writing DDD Themes)
     /Author (Andreas Zeller)
     /Subject (DDD - the Data Display Debugger)
-    /Keywords (Debugging Debugger DDD GNU GDB DBX XDB JDB Ladebug WDB Python Perl)
+    /Keywords (Debugging Debugger DDD GNU GDB JDB Perl)
 }
 @fi
 @end iftex

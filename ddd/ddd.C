@@ -488,11 +488,6 @@ static XrmOptionDescRec options[] = {
 { XRMOPTSTR("-perl"),                  XRMOPTSTR(XtNdebugger),             
                                         XrmoptionNoArg,  XPointer("perl") },
 
-{ XRMOPTSTR("--wdb"),                  XRMOPTSTR(XtNdebugger),            
-                                        XrmoptionNoArg, XPointer("wdb") },
-{ XRMOPTSTR("-wdb"),                     XRMOPTSTR(XtNdebugger),            
-                                        XrmoptionNoArg, XPointer("wdb") },
-
 { XRMOPTSTR("--trace"),                XRMOPTSTR(XtNtrace),                
                                         XrmoptionNoArg,  XPointer(ON) },
 { XRMOPTSTR("-trace"),                 XRMOPTSTR(XtNtrace),                
@@ -2306,9 +2301,8 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
         if (!app_data.auto_debugger)
         {
             std::cerr << "Unknown debugger type " << quote(app_data.debugger)
-                 << ", using " << quote(default_debugger(app_data.debugger,
-                                                         debugger_type))
-                 << "instead\n";
+                 << ", using " << quote(default_debugger(debugger_type))
+                 << " instead\n";
         }
     }
 
@@ -2317,8 +2311,7 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
         if (!gdb_name.empty())
             app_data.debugger_command = gdb_name.chars();
         else
-            app_data.debugger_command = 
-                default_debugger(app_data.debugger, debugger_type);
+            app_data.debugger_command = default_debugger(debugger_type);
     }
 
     // Set host specification

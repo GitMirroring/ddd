@@ -88,7 +88,7 @@
     /Author (Andreas Zeller et. al.)
     /Subject (DDD - the Data Display Debugger)
     /Keywords (Bash Debugging Debugger DDD GNU GDB JDB GNU Make
-               Perl WDB)
+               Perl)
 }
 @end iftex
 
@@ -681,7 +681,6 @@ Configuration Notes
 
 Using @value{DDD} with GDB
 
-* WDB::                         Using @value{DDD} with WDB
 * WindRiver GDB::               Using @value{DDD} with WindRiver GDB (Tornado)
 
 @end detailmenu
@@ -1638,8 +1637,7 @@ debugger.
 
 @item
 If the program is an executable binary, you should use @GDB{}.
-In general, @GDB{} (or its HP variant, @WDB{})
-provides the most functionality of these debuggers.
+In general, @GDB{} provides the most functionality of these debuggers.
 
 Use
 
@@ -1648,14 +1646,8 @@ Use
 @value{ddd} --gdb @var{program}
 @end example
 
-@cindex @acronym{WDB}, invoking @DDD{} with
-@example
-@value{ddd} --wdb @var{program}
-@end example
-
 @noindent
-to run @DDD{} with @GDB{} or @WDB{} as
-inferior debugger.
+to run @DDD{} with @GDB{} as inferior debugger.
 @end itemize
 
 
@@ -1757,10 +1749,9 @@ for details.
 @pindex jdb
 @pindex mdb
 @pindex perl
-@pindex wdb
 Invoke the inferior debugger @var{name}.  This is useful if you have
 several debugger versions around, or if the inferior debugger cannot be
-invoked under its usual name (i.e. @command{gdb}, @command{wdb}, @command{jdb}, or
+invoked under its usual name (i.e. @command{gdb}, @command{jdb}, or
 @command{perl}).
 
 This option can also be used to pass options to the inferior debugger
@@ -2165,14 +2156,6 @@ resource to @var{path}.  @xref{VSL Resources}, for details.
 Show a list of further options controlling the @VSL{} interpreter.  These
 options are intended for debugging purposes and are subject to change
 without further notice.
-
-
-@item --wdb
-Run @WDB{} as inferior debugger.
-
-Giving this option is equivalent to setting the @DDD{}
-@samp{debugger} resource to @samp{wdb}.  @xref{Customizing Debugger
-Interaction}, for details.
 
 
 @item --
@@ -12127,25 +12110,8 @@ Further information is available on the following @GDB{} variants:
 @end ifinfo
 
 @menu
-* WDB::                         Using @value{DDD} with WDB
 * WindRiver GDB::               Using @value{DDD} with WindRiver GDB (Tornado)
 @end menu
-
-@node WDB
-@subsection Using @value{DDD} with WDB
-@cindex WDB
-@cindex WildeBeest
-
-HP's WildeBeest (@WDB{}) is essentially a variant of @GDB{}.  To start
-@DDD{} with @WDB{} as inferior debugger, use
-
-@cindex @acronym{WDB}, invoking @DDD{} with
-@example
-@value{ddd} --wdb @var{program}
-@end example
-
-@xref{GDB}, for further configuration notes.
-
 
 @node WindRiver GDB
 @subsection Using @value{DDD} with WindRiver GDB (Tornado)

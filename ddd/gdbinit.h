@@ -52,12 +52,8 @@ struct DebuggerInfo {
 extern bool get_debugger_type(const string& debugger_name, DebuggerType& type);
 
 // Return default program for TYPE
-extern const char *default_debugger(const string& debugger_name, DebuggerType type);
+extern const char *default_debugger(DebuggerType type);
 
-inline const char *default_debugger(DebuggerType type)
-{
-    return default_debugger("", type);
-}
 
 #endif // _DDD_gdbinit_h
 // DON'T ADD ANYTHING BEHIND THIS #endif

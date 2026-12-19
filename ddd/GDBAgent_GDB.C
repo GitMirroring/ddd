@@ -52,11 +52,8 @@ GDBAgent_GDB::GDBAgent_GDB (XtAppContext app_context,
 	      const string& gdb_call):
     GDBAgent (app_context, gdb_call, GDB)
 {
-    if (path().contains("wdb"))
-        _title = "WDB";
-    else
-        _title = "GDB";
-    
+    _title = "GDB";
+
     _has_watch_command = WATCH_CHANGE | WATCH_READ | WATCH_WRITE;
     _has_info_multiple_breakpoint = true;
 

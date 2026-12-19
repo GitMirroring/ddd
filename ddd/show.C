@@ -90,7 +90,7 @@ void show_invocation(const string& gdb_command, std::ostream& os)
     if (!type_ok)
 	type = GDB;
     if (command.empty())
-	command = default_debugger(command, type);
+	command = default_debugger(type);
 
     string gdb_get_help    = sh_command(command + " -h");
     //string gdb_get_version = sh_command(command + " -v");
@@ -104,7 +104,6 @@ void show_invocation(const string& gdb_command, std::ostream& os)
 	"  --jdb              Invoke JDB as inferior debugger.",
 	"  --make             Invoke remake (GNU Make) inferior debugger.",
 	"  --perl             Invoke Perl as inferior debugger.",
-	"  --wdb              Invoke WDB as inferior debugger.",
 	"  --debugger CMD     Invoke inferior debugger as CMD.",
 	"  --host USER@HOST   Run inferior debugger on HOST.",
 	"  --rhost USER@HOST  Like --host, but use a rlogin connection.",

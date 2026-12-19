@@ -474,7 +474,6 @@ static struct table {
     { BASH, "bash" },
     { GDB,  "gdb-multiarch" }, // prefer gdb-multiarch if present
     { GDB,  "gdb"  },
-    { GDB,  "wdb"  },
     { JDB,  "jdb"  },
     { MAKE, "make" },
     { PERL, "perl" },
@@ -495,14 +494,8 @@ bool get_debugger_type(const string& debugger_name, DebuggerType& type)
     return false;
 }
 
-const char *default_debugger(const string& debugger_name, DebuggerType type)
+const char *default_debugger(DebuggerType type)
 {
-    if (type == GDB && debugger_name == "wdb")
-    {
-	// This happens when using the `--wdb' option.
-	return "wdb";
-    }
-
     int i;
     for (i = 0; i < int(XtNumber(debuggers)); i++)
 	if (type == debuggers[i].type && have_cmd(debuggers[i].cmd))

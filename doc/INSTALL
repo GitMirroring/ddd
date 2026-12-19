@@ -271,8 +271,6 @@ To run DDD, you need:
      - GDB supports debugging programs written in C, C++, GNU Ada (`gnat'),
        GNU Fortran (`g77'), GNU Chill and GNU Modula-2.
 
-       GDB also supports WDB, a GDB variant found on HP-UX systems.
-
      - To debug Bash programs, you will need a version of Bash that
        has the debugger extensions compiled in and the bash debugger,
        bashdb. Get bashdb from

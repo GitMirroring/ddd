@@ -548,9 +548,7 @@ _MAIN\n\
 __main\n\
 __MAIN\n\
 my_main\n\
-the_main\n\
-vxworks_main\n\
-main_vxworks
+the_main
 
 ! Auto-command defaults
 
@@ -4529,6 +4527,10 @@ These preferences are effective only after a restart.\n\
 @tt \342\227\276 @rm @bf Debugger Type@rm  sets the type of the inferior debugger.\n\
     If @bf Determine Automatically...@rm  is set, the inferior debugger is set\n\
     dependent on the arguments given to @DDD@.\n\
+    Besides plain @bf GDB@rm , these GDB variants are available:\n\
+        @tt -@rm  @bf gdb-multiarch@rm  for programs built for another processor,\n\
+        @tt -@rm  @bf cuda-gdb@rm  for NVIDIA CUDA programs,\n\
+        @tt -@rm  @bf rocgdb@rm  for AMD ROCm (HIP) programs.\n\
 @tt \342\227\276 @rm @bf Show Splash Screen@rm  sets whether @DDD@ shows its splash screen.\n\
 @tt \342\227\276 @rm @bf Show Tip of the Day@rm  sets whether @DDD@ shows its tip of the day.\n\
 \n\
@@ -4579,7 +4581,11 @@ Determine Automatically from Arguments
 @Ddd@*preferences*debugger.labelString:		
 @Ddd@*debuggerMenu*bash.labelString:		Bash
 @Ddd@*debuggerMenu*gdb.labelString:		GDB
+@Ddd@*debuggerMenu*gdb_multiarch.labelString:	gdb-multiarch
+@Ddd@*debuggerMenu*cuda_gdb.labelString:		cuda-gdb
+@Ddd@*debuggerMenu*rocgdb.labelString:		rocgdb
 @Ddd@*debuggerMenu*jdb.labelString:		JDB
+@Ddd@*debuggerMenu*make.labelString:		Make
 @Ddd@*debuggerMenu*perl.labelString:		Perl
 @Ddd@*debuggerMenu.numColumns:	      	        1
 

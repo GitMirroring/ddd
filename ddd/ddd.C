@@ -389,7 +389,7 @@ static void setup_version_info();
 static void setup_environment();
 static void setup_options(int& argc, const char *argv[],
                           std::vector<string>& saved_options, string& gdb_name,
-                          bool& no_windows);
+                          bool& gdb_name_is_command, bool& no_windows);
 static void setup_command_tty();
 static void setup_ddd_version_warnings();
 static void setup_motif_version_warnings();
@@ -1395,6 +1395,9 @@ static MMDesc keyboard_focus_menu [] =
 
 static Widget set_debugger_bash_w;
 static Widget set_debugger_gdb_w;
+static Widget set_debugger_gdb_multiarch_w;
+static Widget set_debugger_cuda_gdb_w;
+static Widget set_debugger_rocgdb_w;
 static Widget set_debugger_jdb_w;
 static Widget set_debugger_make_w;
 static Widget set_debugger_perl_w;
@@ -1404,6 +1407,15 @@ static MMDesc debugger_menu [] =
       0, &set_debugger_bash_w, 0, 0 },
     { "gdb", MMToggle, { dddSetDebuggerCB, XtPointer(GDB) },
       0, &set_debugger_gdb_w, 0, 0 },
+    { "gdb_multiarch", MMToggle,
+      { dddSetGDBVariantCB, XtPointer((void *)"gdb-multiarch") },
+      0, &set_debugger_gdb_multiarch_w, 0, 0 },
+    { "cuda_gdb", MMToggle,
+      { dddSetGDBVariantCB, XtPointer((void *)"cuda-gdb") },
+      0, &set_debugger_cuda_gdb_w, 0, 0 },
+    { "rocgdb", MMToggle,
+      { dddSetGDBVariantCB, XtPointer((void *)"rocgdb") },
+      0, &set_debugger_rocgdb_w, 0, 0 },
     { "jdb", MMToggle, { dddSetDebuggerCB, XtPointer(JDB) },
       0, &set_debugger_jdb_w, 0, 0 },
     { "make", MMToggle, { dddSetDebuggerCB, XtPointer(MAKE) },
@@ -1953,7 +1965,9 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
     // and options that would otherwise be eaten by Xt
     std::vector<string> saved_options;
     string gdb_name = "";
-    setup_options(argc, (const char**)argv, saved_options, gdb_name, no_windows);
+    bool gdb_name_is_command = false;
+    setup_options(argc, (const char**)argv, saved_options,
+                  gdb_name, gdb_name_is_command, no_windows);
 
     // If we don't want windows, just start GDB.
     if (no_windows)
@@ -2308,10 +2322,20 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
 
     if (app_data.debugger_command[0] == '\0')
     {
-        if (!gdb_name.empty())
+        if (gdb_name_is_command)
+        {
             app_data.debugger_command = gdb_name.chars();
+        }
+        else if (debugger_type == GDB && !app_data.auto_debugger
+                 && gdb_variant_name(app_data.debugger) != 0)
+        {
+            // A GDB variant chosen in the preferences, such as `cuda-gdb'
+            app_data.debugger_command = app_data.debugger;
+        }
         else
+        {
             app_data.debugger_command = default_debugger(debugger_type);
+        }
     }
 
     // Set host specification
@@ -3868,8 +3892,15 @@ void update_options()
     DebuggerType debugger_type = DEBUGGER_INVALID;
     get_debugger_type(app_data.debugger, debugger_type);
 
+    const string gdb_variant = debugger_type != GDB ? "" :
+        gdb_variant_name(app_data.debugger) != 0 ?
+        gdb_variant_name(app_data.debugger) : "gdb";
+
     set_toggle(set_debugger_bash_w, debugger_type == BASH);
-    set_toggle(set_debugger_gdb_w,  debugger_type == GDB);
+    set_toggle(set_debugger_gdb_w,           gdb_variant == "gdb");
+    set_toggle(set_debugger_gdb_multiarch_w, gdb_variant == "gdb-multiarch");
+    set_toggle(set_debugger_cuda_gdb_w,      gdb_variant == "cuda-gdb");
+    set_toggle(set_debugger_rocgdb_w,        gdb_variant == "rocgdb");
     set_toggle(set_debugger_jdb_w,  debugger_type == JDB);
     set_toggle(set_debugger_make_w, debugger_type == MAKE);
     set_toggle(set_debugger_perl_w, debugger_type == PERL);
@@ -4391,8 +4422,15 @@ static void ResetStartupPreferencesCB(Widget, XtPointer, XtPointer)
     DebuggerType debugger_type;
     bool type_ok = get_debugger_type(initial_app_data.debugger, debugger_type);
     notify_set_toggle(set_debugger_bash_w, type_ok && debugger_type == BASH);
-    notify_set_toggle(set_debugger_gdb_w,  type_ok && debugger_type == GDB);
+    const string gdb_variant = !type_ok || debugger_type != GDB ? "" :
+        gdb_variant_name(initial_app_data.debugger) != 0 ?
+        gdb_variant_name(initial_app_data.debugger) : "gdb";
+    notify_set_toggle(set_debugger_gdb_w,  gdb_variant == "gdb");
+    notify_set_toggle(set_debugger_gdb_multiarch_w, gdb_variant == "gdb-multiarch");
+    notify_set_toggle(set_debugger_cuda_gdb_w, gdb_variant == "cuda-gdb");
+    notify_set_toggle(set_debugger_rocgdb_w,   gdb_variant == "rocgdb");
     notify_set_toggle(set_debugger_jdb_w,  type_ok && debugger_type == JDB);
+    notify_set_toggle(set_debugger_make_w, type_ok && debugger_type == MAKE);
     notify_set_toggle(set_debugger_perl_w, type_ok && debugger_type == PERL);
     notify_set_toggle(auto_debugger_w,
                       !type_ok || initial_app_data.auto_debugger);
@@ -7001,9 +7039,11 @@ static void setup_environment()
     put_environment(DDD_NAME, ddd_NAME "-" DDD_VERSION "-" DDD_HOST);
 }
 
+// GDB_NAME is set from `--debugger NAME' (GDB_NAME_IS_COMMAND is true)
+// or from a debugger type option like `--gdb' (GDB_NAME_IS_COMMAND is false)
 static void setup_options(int& argc, const char *argv[],
                           std::vector<string>& saved_options, string& gdb_name,
-                          bool& no_windows)
+                          bool& gdb_name_is_command, bool& no_windows)
 {
     int gdb_option_pos = -1;
     int gdb_option_offset = 2;
@@ -7045,6 +7085,7 @@ static void setup_options(int& argc, const char *argv[],
         if ((arg == "--debugger" || arg == "-debugger") && i < argc - 1)
         {
             gdb_name = argv[i + 1];
+            gdb_name_is_command = true;
             gdb_option_pos    = i;
             gdb_option_offset = 2;
         }
@@ -7065,6 +7106,7 @@ static void setup_options(int& argc, const char *argv[],
              || arg == "--perl" || arg == "-perl")
         {
             gdb_name = arg.after('-', -1);
+            gdb_name_is_command = false;
             gdb_option_pos    = i;
             gdb_option_offset = 1;
         }
@@ -7332,6 +7374,9 @@ static void setup_options()
 
     set_sensitive(set_debugger_bash_w, have_cmd("bashdb"));
     set_sensitive(set_debugger_gdb_w,  have_cmd("gdb"));
+    set_sensitive(set_debugger_gdb_multiarch_w, have_cmd("gdb-multiarch"));
+    set_sensitive(set_debugger_cuda_gdb_w,      have_cmd("cuda-gdb"));
+    set_sensitive(set_debugger_rocgdb_w,        have_cmd("rocgdb"));
     set_sensitive(set_debugger_jdb_w,  have_cmd("jdb"));
     set_sensitive(set_debugger_make_w, have_cmd("remake"));
     set_sensitive(set_debugger_perl_w, have_cmd("perl"));

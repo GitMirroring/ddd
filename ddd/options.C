@@ -991,6 +991,8 @@ static void report_debugger_type()
         string title;
         if (type == PERL)
             title = "Perl";
+        else if (gdb_variant_name(app_data.debugger) != 0)
+            title = gdb_variant_name(app_data.debugger);
         else
             title = upcase(app_data.debugger);
         set_status(next_ddd_will_start_with + "a " + title + " debugger.");
@@ -1005,8 +1007,28 @@ void dddSetDebuggerCB (Widget w, XtPointer client_data, XtPointer call_data)
     if (!info->set)
         return;
 
+    // For GDB, store plain `gdb', not a variant like `gdb-multiarch':
+    // the variants have toggles of their own
     DebuggerType type = DebuggerType((int)(long)client_data);
-    app_data.debugger = default_debugger(type);
+    app_data.debugger = (type == GDB ? "gdb" : default_debugger(type));
+    app_data.auto_debugger = false;
+
+    report_debugger_type();
+
+    update_options();
+    post_startup_warning(w);
+}
+
+void dddSetGDBVariantCB (Widget w, XtPointer client_data, XtPointer call_data)
+{
+    XmToggleButtonCallbackStruct *info =
+        (XmToggleButtonCallbackStruct *)call_data;
+
+    if (!info->set)
+        return;
+
+    // CLIENT_DATA is a variant name, such as `cuda-gdb'
+    app_data.debugger = (const char *)client_data;
     app_data.auto_debugger = false;
 
     report_debugger_type();

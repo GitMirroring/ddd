@@ -117,6 +117,7 @@ extern void dddSetGlyphScalingCB            (Widget, XtPointer, XtPointer);
 extern void dddSetToolBarCB                 (Widget, XtPointer, XtPointer);
 extern void dddSetKeyboardFocusPolicyCB     (Widget, XtPointer, XtPointer);
 extern void dddSetDebuggerCB                (Widget, XtPointer, XtPointer);
+extern void dddSetGDBVariantCB              (Widget, XtPointer, XtPointer);
 extern void dddToggleAutoDebuggerCB         (Widget, XtPointer, XtPointer);
 extern void dddSetCutCopyPasteBindingsCB    (Widget, XtPointer, XtPointer);
 extern void dddSetSelectAllBindingsCB       (Widget, XtPointer, XtPointer);

@@ -3388,6 +3388,10 @@ ITEM LBL(Keyboard Focus) sets the keyboard focus policy.\n\
 ITEM LBL(Debugger Type) sets the type of the inferior debugger.\n\
     If LBL(Determine Automatically...) is set, the inferior debugger is set\n\
     dependent on the arguments given to DDD.\n\
+    Besides plain LBL(GDB), these GDB variants are available:\n\
+        SUBITEM LBL(gdb-multiarch) for programs built for another processor,\n\
+        SUBITEM LBL(cuda-gdb) for NVIDIA CUDA programs,\n\
+        SUBITEM LBL(rocgdb) for AMD ROCm (HIP) programs.\n\
 ITEM LBL(Show Splash Screen) sets whether DDD shows its splash screen.\n\
 ITEM LBL(Show Tip of the Day) sets whether DDD shows its tip of the day.\n\
 \n\
@@ -3438,7 +3442,11 @@ Determine Automatically from Arguments
 Ddd*preferences*debugger.labelString:		
 Ddd*debuggerMenu*bash.labelString:		Bash
 Ddd*debuggerMenu*gdb.labelString:		GDB
+Ddd*debuggerMenu*gdb_multiarch.labelString:	gdb-multiarch
+Ddd*debuggerMenu*cuda_gdb.labelString:		cuda-gdb
+Ddd*debuggerMenu*rocgdb.labelString:		rocgdb
 Ddd*debuggerMenu*jdb.labelString:		JDB
+Ddd*debuggerMenu*make.labelString:		Make
 Ddd*debuggerMenu*perl.labelString:		Perl
 Ddd*debuggerMenu.numColumns:	      	        1
 

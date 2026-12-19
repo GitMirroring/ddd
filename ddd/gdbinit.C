@@ -37,6 +37,7 @@ char gdbinit_rcsid[] =
 #include <ctype.h>
 
 #include "assert.h"
+#include "base/basename.h"
 #include "filetype.h"
 #include "shell.h"
 #include "string-fun.h"
@@ -472,8 +473,8 @@ static struct table {
 } debuggers[] =
 {
     { BASH, "bash" },
-    { GDB,  "gdb-multiarch" }, // prefer gdb-multiarch if present
     { GDB,  "gdb"  },
+    { GDB,  "gdb-multiarch" }, // if plain gdb is not installed
     { JDB,  "jdb"  },
     { MAKE, "make" },
     { PERL, "perl" },
@@ -509,4 +510,28 @@ const char *default_debugger(DebuggerType type)
     assert(0);
     ::abort();
     return "false";
+}
+
+// The program name in COMMAND, without directory and arguments
+static string command_name(const string& command)
+{
+    string name = command;
+    strip_leading_space(name);
+    if (name.contains(' '))
+        name = name.before(' ');
+
+    return basename(name.chars());
+}
+
+const char *gdb_variant_name(const string& debugger)
+{
+    static const char *const variants[] =
+        { "gdb-multiarch", "cuda-gdb", "rocgdb" };
+
+    const string name = command_name(debugger);
+    for (const char *variant : variants)
+        if (name == variant)
+            return variant;
+
+    return 0;
 }

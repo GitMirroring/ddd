@@ -54,6 +54,12 @@ extern bool get_debugger_type(const string& debugger_name, DebuggerType& type);
 // Return default program for TYPE
 extern const char *default_debugger(DebuggerType type);
 
+// Return the GDB variant to debug PROGRAM with, if plain GDB is not
+// the best choice: `cuda-gdb' for NVIDIA CUDA programs, `rocgdb' for
+// AMD HIP programs, `gdb-multiarch' for programs built for another
+// CPU.  Return 0 if plain GDB fits or the variant is not installed.
+extern const char *gdb_variant(const string& program);
+
 // The GDB variant (`gdb-multiarch', `cuda-gdb' or `rocgdb') that
 // DEBUGGER names, or 0 if it names none (e.g. plain `gdb')
 extern const char *gdb_variant_name(const string& debugger);

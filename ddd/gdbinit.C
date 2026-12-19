@@ -512,6 +512,30 @@ const char *default_debugger(DebuggerType type)
     return "false";
 }
 
+const char *gdb_variant(const string& program)
+{
+    if (program.empty())
+        return 0;
+
+    // A bare name that is not in the current directory comes from PATH
+    string path = program;
+    if (!path.contains('/') && !is_regular_file(path))
+        path = cmd_file(path);
+
+    ElfInfo elf;
+    if (!get_elf_info(path, elf))
+        return 0;
+
+    if (elf.has_cuda && have_cmd("cuda-gdb"))
+        return "cuda-gdb";
+    if (elf.has_hip && have_cmd("rocgdb"))
+        return "rocgdb";
+    if (elf.foreign_arch && have_cmd("gdb-multiarch"))
+        return "gdb-multiarch";
+
+    return 0;
+}
+
 // The program name in COMMAND, without directory and arguments
 static string command_name(const string& command)
 {

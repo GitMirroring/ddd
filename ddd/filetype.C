@@ -54,12 +54,11 @@ extern "C" {
 #include <fcntl.h>
 }
 
-#if defined(HAVE_LIBELF_H) && defined(__powerpc__)
-#include  <libelf.h>
-#ifndef EM_PPC
-#define EM_PPC 20
+#if HAVE_ELF_H
+#include <elf.h>
 #endif
-#endif // defined(HAVE_LIBELF_H) && defined(__powerpc__)
+
+#include <vector>
 
 #include "regexps.h"
 
@@ -139,53 +138,226 @@ bool is_exec_file(const string& file_name)
     return is_cmd_file(file_name) && is_binary_file(file_name);
 }
 
-// True if FILE_NAME is a PPC file
-static bool is_ppc_file(const string& file_name)
-{
-#if defined(HAVE_LIBELF_H) && defined(__powerpc__)
-    Elf32_Ehdr *   ehdr;
-    Elf *          elf;
-    int       	   fd;
-
-    bool ret_code = true;
-
-    if ((fd = open(file_name.chars(), O_RDONLY)) == -1)
-	return false;		// cannot open
-
-    // Obtain the ELF descriptor
-    (void) elf_version(EV_CURRENT);
-    if ((elf = elf_begin(fd, ELF_C_READ, 0)) == 0)
-	ret_code = false;		// cannot get descriptor
-
-    // Obtain ELF header
-    else if ((ehdr = elf32_getehdr(elf)) == 0)
-	ret_code = false;		// cannot get header
-
-    else if (ehdr->e_type != ET_REL)
-	ret_code = false;		// not relocatable
-    
-    else if (ehdr->e_machine != EM_PPC)
-	ret_code = false;		// not a PowerPC
-    
-    else
-	ret_code = true;		// not a PowerPC
-    
-    if (elf)
-	elf_end(elf);
-
-    close(fd);
-    return ret_code;
-#else
-    (void) file_name;		// Use it
-    return false;
-#endif // defined(HAVE_LIBELF_H) && defined(__powerpc__)
-}
-
 // True if FILE_NAME is an executable binary debuggee
 bool is_debuggee_file(const string& file_name)
 {
-    return is_ppc_file(file_name) || is_exec_file(file_name);
+    return is_exec_file(file_name);
 }
+
+
+//-----------------------------------------------------------------------------
+// ELF properties
+//-----------------------------------------------------------------------------
+
+#if HAVE_ELF_H
+
+// Read SIZE bytes at OFFSET of FD into BUF.  Return true on success.
+static bool read_at(int fd, void *buf, size_t size, uint64_t offset)
+{
+    return pread(fd, buf, size, off_t(offset)) == ssize_t(size);
+}
+
+// Read the contents of section SH, followed by a '\0'.
+// Return just the '\0' if SH cannot be read.
+template <class Shdr>
+static std::vector<char> read_section(int fd, const Shdr& sh)
+{
+    // String tables and dynamic sections are small; anything
+    // larger is most likely a broken file.
+    const uint64_t max_size = 16 * 1024 * 1024;
+
+    std::vector<char> data;
+    if (sh.sh_type != SHT_NOBITS && sh.sh_size <= max_size)
+    {
+        data.resize(sh.sh_size);
+        if (!read_at(fd, data.data(), data.size(), sh.sh_offset))
+            data.clear();
+    }
+    data.push_back('\0');
+    return data;
+}
+
+// True if NAME is a section holding NVIDIA or AMD device code
+static bool is_cuda_section(const char *name)
+{
+    return strcmp(name, ".nv_fatbin") == 0
+        || strcmp(name, ".nvFatBinSegment") == 0
+        || strcmp(name, "__nv_relfatbin") == 0;
+}
+
+static bool is_hip_section(const char *name)
+{
+    return strcmp(name, ".hip_fatbin") == 0
+        || strcmp(name, ".hipFatBinSegment") == 0;
+}
+
+// True if NAME starts with PREFIX
+static bool has_prefix(const char *name, const char *prefix)
+{
+    return strncmp(name, prefix, strlen(prefix)) == 0;
+}
+
+// Scan the section headers of the ELF file FD (in host byte order)
+// for GPU code and for GPU runtime libraries it needs.
+template <class Ehdr, class Shdr, class Dyn>
+static void scan_elf_sections(int fd, ElfInfo& info)
+{
+    Ehdr ehdr;
+    if (!read_at(fd, &ehdr, sizeof ehdr, 0))
+        return;
+
+    if (ehdr.e_shoff == 0 || ehdr.e_shentsize != sizeof(Shdr))
+        return;
+
+    // With many sections, the real counts are kept in section 0
+    Shdr sh0;
+    if (!read_at(fd, &sh0, sizeof sh0, ehdr.e_shoff))
+        return;
+    uint64_t shnum    = ehdr.e_shnum != 0 ? ehdr.e_shnum : sh0.sh_size;
+    uint64_t shstrndx = ehdr.e_shstrndx != SHN_XINDEX ? ehdr.e_shstrndx : sh0.sh_link;
+    if (shnum == 0 || shnum > 1000000 || shstrndx >= shnum)
+        return;
+
+    std::vector<Shdr> shdrs(shnum);
+    if (!read_at(fd, shdrs.data(), shnum * sizeof(Shdr), ehdr.e_shoff))
+        return;
+
+    const std::vector<char> names = read_section(fd, shdrs[shstrndx]);
+    for (const Shdr& sh : shdrs)
+    {
+        if (sh.sh_name < names.size())
+        {
+            const char *name = names.data() + sh.sh_name;
+            if (is_cuda_section(name))
+                info.has_cuda = true;
+            if (is_hip_section(name))
+                info.has_hip = true;
+        }
+
+        if (sh.sh_type != SHT_DYNAMIC || sh.sh_link >= shnum)
+            continue;
+
+        // Check the libraries this file needs
+        const std::vector<char> dyn  = read_section(fd, sh);
+        const std::vector<char> strs = read_section(fd, shdrs[sh.sh_link]);
+        const size_t n = (dyn.size() - 1) / sizeof(Dyn);
+        for (size_t i = 0; i < n; i++)
+        {
+            Dyn d;
+            memcpy(&d, dyn.data() + i * sizeof(Dyn), sizeof(Dyn));
+            if (d.d_tag == DT_NULL)
+                break;
+
+            if (d.d_tag != DT_NEEDED || d.d_un.d_val >= strs.size())
+                continue;
+
+            const char *lib = strs.data() + d.d_un.d_val;
+            if (has_prefix(lib, "libcudart.so") || has_prefix(lib, "libcuda.so"))
+                info.has_cuda = true;
+            if (has_prefix(lib, "libamdhip64.so"))
+                info.has_hip = true;
+        }
+    }
+}
+
+// Read the ELF identification and machine of FILE_NAME
+static bool read_elf_machine(const char *file_name, unsigned char ident[EI_NIDENT], int& machine)
+{
+    int fd = open(file_name, O_RDONLY);
+    if (fd < 0)
+        return false;
+
+    // e_ident is followed by e_type and e_machine, 2 bytes each
+    unsigned char buf[EI_NIDENT + 4];
+    bool ok = read_at(fd, buf, sizeof buf, 0) && memcmp(buf, ELFMAG, SELFMAG) == 0;
+    close(fd);
+    if (!ok)
+        return false;
+
+    memcpy(ident, buf, EI_NIDENT);
+    const unsigned char *m = buf + EI_NIDENT + 2;
+    if (ident[EI_DATA] == ELFDATA2MSB)
+        machine = (m[0] << 8) | m[1];
+    else
+        machine = m[0] | (m[1] << 8);
+    return true;
+}
+
+// Return the machine DDD runs on, or EM_NONE if unknown
+static int host_machine()
+{
+    static int machine = -1;
+    if (machine < 0)
+    {
+        unsigned char ident[EI_NIDENT];
+        if (!read_elf_machine("/proc/self/exe", ident, machine))
+            machine = EM_NONE;
+    }
+    return machine;
+}
+
+// Map MACHINE to the 64-bit machine that also runs its programs
+static int machine_family(int machine)
+{
+    switch (machine)
+    {
+        case EM_386:
+            return EM_X86_64;
+        case EM_ARM:
+            return EM_AARCH64;
+        case EM_PPC:
+            return EM_PPC64;
+        case EM_SPARC:
+        case EM_SPARC32PLUS:
+            return EM_SPARCV9;
+        default:
+            return machine;
+    }
+}
+
+bool get_elf_info(const string& file_name, ElfInfo& info)
+{
+    info = ElfInfo();
+
+    unsigned char ident[EI_NIDENT];
+    int machine;
+    if (!read_elf_machine(file_name.chars(), ident, machine))
+        return false;
+
+    const int host = host_machine();
+    info.foreign_arch = host != EM_NONE && machine != EM_NONE
+        && machine_family(machine) != machine_family(host);
+
+    // GPU code only comes with programs for the host, so we only
+    // need to read headers in host byte order.
+    const unsigned short one = 1;
+    const bool host_msb = *(const unsigned char *)&one == 0;
+    const bool file_msb = ident[EI_DATA] == ELFDATA2MSB;
+    if (info.foreign_arch || host_msb != file_msb)
+        return true;
+
+    int fd = open(file_name.chars(), O_RDONLY);
+    if (fd < 0)
+        return true;
+
+    if (ident[EI_CLASS] == ELFCLASS64)
+        scan_elf_sections<Elf64_Ehdr, Elf64_Shdr, Elf64_Dyn>(fd, info);
+    else if (ident[EI_CLASS] == ELFCLASS32)
+        scan_elf_sections<Elf32_Ehdr, Elf32_Shdr, Elf32_Dyn>(fd, info);
+
+    close(fd);
+    return true;
+}
+
+#else // !HAVE_ELF_H
+
+bool get_elf_info(const string&, ElfInfo& info)
+{
+    info = ElfInfo();
+    return false;
+}
+
+#endif // !HAVE_ELF_H
 
 // True if FILE_NAME is a core file
 bool is_core_file(const string& file_name)

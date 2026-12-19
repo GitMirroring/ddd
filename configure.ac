@@ -339,13 +339,12 @@ dnl musl libc has no <execinfo.h> at all.
 AC_CHECK_HEADERS([execinfo.h])
 AC_SEARCH_LIBS([backtrace], [execinfo])
 dnl
+dnl <elf.h> lets DDD inspect programs to choose a GDB variant
+dnl (cuda-gdb, rocgdb, gdb-multiarch).  Not available on macOS.
+AC_CHECK_HEADERS([elf.h])
+dnl
 AC_CHECK_LIB(c, open, LIBC="-lc")
 AC_SUBST(LIBC)
-dnl
-dnl
-dnl Check for -lelf library.  For vxworks.
-AC_CHECK_LIB(elf, elf_version, LIBELF="-lelf")
-AC_SUBST(LIBELF)
 dnl
 dnl
 dnl Marc Lepage <mlepage@kingston.hummingbird.com> reports that

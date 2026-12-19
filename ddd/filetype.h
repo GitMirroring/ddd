@@ -44,6 +44,18 @@ bool is_exec_file(const string& file_name);
 // True if FILE_NAME is an executable binary debuggee
 bool is_debuggee_file(const string& file_name);
 
+// Properties of an ELF file that matter for choosing a GDB variant
+struct ElfInfo
+{
+    bool foreign_arch = false;  // built for a CPU the host cannot run
+    bool has_cuda     = false;  // contains or links NVIDIA CUDA code
+    bool has_hip      = false;  // contains or links AMD HIP code
+};
+
+// Read the ELF properties of FILE_NAME into INFO.
+// Return false if FILE_NAME is not an ELF file.
+bool get_elf_info(const string& file_name, ElfInfo& info);
+
 // True if FILE_NAME is an executable file or script
 bool is_cmd_file(const string& file_name);
 

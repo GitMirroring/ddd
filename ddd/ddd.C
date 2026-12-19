@@ -2320,6 +2320,8 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
         }
     }
 
+    // True if DDD chooses the debugger command, rather than the user
+    bool default_debugger_command = false;
     if (app_data.debugger_command[0] == '\0')
     {
         if (gdb_name_is_command)
@@ -2335,6 +2337,7 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
         else
         {
             app_data.debugger_command = default_debugger(debugger_type);
+            default_debugger_command = true;
         }
     }
 
@@ -2357,6 +2360,19 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
     {
         std::cerr << argv[0] << ": --login requires --rhost or --host\n";
         return DDD_EXIT_FAILURE;
+    }
+
+    // Use a GDB variant if the program needs one (cuda-gdb etc.).
+    if (default_debugger_command && debugger_type == GDB && gdb_host.empty() && app_data.play_log == 0)
+    {
+        // With `--args PROGRAM ARGS...', setup_options() has moved PROGRAM into SAVED_OPTIONS.
+        string program = info.arg;
+        if (saved_options.size() >= 2 && (saved_options[0] == "--args" || saved_options[0] == "-args"))
+            program = saved_options[1];
+
+        const char *variant = gdb_variant(program);
+        if (variant != 0)
+            app_data.debugger_command = variant;
     }
 
     // Check for `--play-log'

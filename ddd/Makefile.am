@@ -586,8 +586,6 @@ LIBC       = @LIBC@
 # Socket library (-lsocket)
 #LIBSOCKET  = @LIBSOCKET@
 LIBSOCKET  = 
-# ELF library (-lelf)
-LIBELF     = @LIBELF@
 # NSL library (-lnsl)
 LIBNSL     = @LIBNSL@
 # Additional libraries required for non-X programs (-lsocket -lnsl)
@@ -598,7 +596,7 @@ LIBDL      = @LIBDL@
 
 # All libraries shown above
 ALL_LIBS = $(CXXLIBS) $(LIBREADLINE) $(LIBSOCKET) $(LIBNSL) $(LIBRX) \
-	$(LIBTERMCAP) $(LIBY) $(LIBM) $(LIBELF) $(LIBDL)
+	$(LIBTERMCAP) $(LIBY) $(LIBM) $(LIBDL)
 
 
 

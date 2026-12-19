@@ -4527,10 +4527,11 @@ These preferences are effective only after a restart.\n\
 @tt \342\227\276 @rm @bf Debugger Type@rm  sets the type of the inferior debugger.\n\
     If @bf Determine Automatically...@rm  is set, the inferior debugger is set\n\
     dependent on the arguments given to @DDD@.\n\
-    Besides plain @bf GDB@rm , these GDB variants are available:\n\
+    With @bf GDB@rm , @DDD@ uses a GDB variant when the program needs it:\n\
         @tt -@rm  @bf gdb-multiarch@rm  for programs built for another processor,\n\
         @tt -@rm  @bf cuda-gdb@rm  for NVIDIA CUDA programs,\n\
         @tt -@rm  @bf rocgdb@rm  for AMD ROCm (HIP) programs.\n\
+    Choose one of these variants to always use it.\n\
 @tt \342\227\276 @rm @bf Show Splash Screen@rm  sets whether @DDD@ shows its splash screen.\n\
 @tt \342\227\276 @rm @bf Show Tip of the Day@rm  sets whether @DDD@ shows its tip of the day.\n\
 \n\

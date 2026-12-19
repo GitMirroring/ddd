@@ -1369,15 +1369,6 @@ host_canonical = @host@
 target_canonical = @host@
 
 
-# Special rules for configuration.
-# autoheader might not change config.h.in
-stamp-h: config.h.in $(top_builddir)/config.status
-	CONFIG_FILES= CONFIG_HEADERS=config.h $(top_builddir)/config.status
-	$(DATE) | $(DELETE_CR) > $@~ && $(MV) $@~ $@
-
-$(srcdir)/config.h.in:
-	cd $(srcdir)/.. && $(AUTOHEADER)
-
 # Special program includes
 # Note: we use `build.h' instead of `./build.h', because `./build.h'
 # breaks SGI make.

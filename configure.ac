@@ -283,7 +283,6 @@ freebsd*)
 CFLAGS="$CFLAGS -isystem /usr/local/include"
 CPPFLAGS="$CPPFLAGS -isystem /usr/local/include"
 LDFLAGS="$LDFLAGS -L/usr/local/lib"
-LIBS="$LIBS -lexecinfo"
   AC_MSG_RESULT(yes)
   ;;
 *)
@@ -334,6 +333,11 @@ AC_SUBST(LIBM)
 dnl
 AC_CHECK_LIB([dl],[dladdr], [LIBDL="-ldl"], [LIBDL=""])
 AC_SUBST(LIBDL)
+dnl
+dnl backtrace() is in libc on glibc, but in -lexecinfo on the BSDs.
+dnl musl libc has no <execinfo.h> at all.
+AC_CHECK_HEADERS([execinfo.h])
+AC_SEARCH_LIBS([backtrace], [execinfo])
 dnl
 AC_CHECK_LIB(c, open, LIBC="-lc")
 AC_SUBST(LIBC)
@@ -1097,10 +1101,11 @@ dnl Display host system type
 AC_MSG_CHECKING([host system type])
 AC_MSG_RESULT($host_os)
 dnl
-dnl activate backtraces for linux
+dnl activate backtraces with function names for linux and the BSDs
 case "$host_os" in
-Linux*|linux*)
+Linux*|linux*|*bsd*|dragonfly*)
 LDFLAGS="-rdynamic ${LDFLAGS}"
+;;
 esac
 dnl
 dnl Terry Teague <terry_teague@users.sourceforge.net> reports Mac OS X

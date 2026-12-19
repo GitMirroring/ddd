@@ -113,7 +113,9 @@ char exit_rcsid[] =
 #include <sys/wait.h>
 #include <stdlib.h>
 #include <stdio.h>
+#if HAVE_EXECINFO_H
 #include <execinfo.h>
+#endif
 #include <cxxabi.h>
 #include <dlfcn.h>
 
@@ -627,6 +629,7 @@ static void ddd_fatal(int sig)
     init_dddlog();
 
     dddlog << "!  " << sigName(sig) << "\n";
+#if HAVE_EXECINFO_H
     if (sig != SIGINT)
     {
         void *array[25];
@@ -644,14 +647,20 @@ static void ddd_fatal(int sig)
                 dddlog << i << ": " << (demangled ? demangled : info.dli_sname) << " (" << array[i] << ")\n";
                 free(demangled);
             }
-            else
+            else if (symbols != NULL)
             {
                 fprintf(stderr, "%zu: %s\n", i, symbols[i]);
                 dddlog << i << ": " << symbols[i] << "\n";
             }
+            else
+            {
+                fprintf(stderr, "%zu: %p\n", i, array[i]);
+                dddlog << i << ": " << array[i] << "\n";
+            }
         }
         free(symbols);
     }
+#endif
 
     dddlog.flush();
 

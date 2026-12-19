@@ -37,7 +37,7 @@
 @c %**start of header
 
 @setfilename ddd-themes.info
-@documentencoding ISO-8859-1
+@documentencoding UTF-8
 
 
 @c Configuration
@@ -107,9 +107,9 @@ Copyright @copyright{} 2024 Michael J. Eager and
 Stefan Eickeler.
 
 @noindent
-Copyright @copyright{} 2001 Universit‰t Passau @*
-Lehrstuhl f¸r Software-Systeme @*
-Innstraﬂe 33 @*
+Copyright @copyright{} 2001 Universit√§t Passau @*
+Lehrstuhl f√ºr Software-Systeme @*
+Innstra√üe 33 @*
 D-94032 Passau @*
 GERMANY
 
@@ -175,9 +175,9 @@ Copyright @copyright{} 2024 Michael J. Eager and Stefan Eickeler.
 @sp 1
 
 @noindent
-Copyright @copyright{} 2001 Universit‰t Passau @*
-Lehrstuhl f¸r Software-Systeme @*
-Innstraﬂe 33 @*
+Copyright @copyright{} 2001 Universit√§t Passau @*
+Lehrstuhl f√ºr Software-Systeme @*
+Innstra√üe 33 @*
 D-94032 Passau @*
 GERMANY
 @sp 1
@@ -256,9 +256,9 @@ Copyright @copyright{} 2024 Michael J. Eager and
 Stefan Eickeler @*
 
 @noindent
-Copyright @copyright{} 2001 Universit‰t Passau @*
-Lehrstuhl f¸r Software-Systeme @*
-Innstraﬂe 33 @*
+Copyright @copyright{} 2001 Universit√§t Passau @*
+Lehrstuhl f√ºr Software-Systeme @*
+Innstra√üe 33 @*
 D-94032 Passau @*
 GERMANY
 

@@ -43,7 +43,7 @@
 @c %**start of header
 
 @setfilename ddd.info
-@documentencoding ISO-8859-1
+@documentencoding UTF-8
 
 @c Configuration
 @include config.texi
@@ -122,10 +122,10 @@ Copyright @copyright{} 2026 Michael J. Eager  and
 Stefan Eickeler.
 @sp 1
 @noindent
-Copyright @copyright{} 2004 Universität des Saarlandes @*
+Copyright @copyright{} 2004 UniversitÃ¤t des Saarlandes @*
 Lehrstuhl Softwaretechnik @*
 Postfach 15 11 50 @*
-66041 Saarbrücken @*
+66041 SaarbrÃ¼cken @*
 GERMANY
 
 @noindent
@@ -697,10 +697,10 @@ Configuration Notes
 Copyright @copyright{} 2026 Michael J. Eager and Stefan Eickeler @*
 
 @noindent
-Copyright @copyright{} 2004 Universität des Saarlandes @*
+Copyright @copyright{} 2004 UniversitÃ¤t des Saarlandes @*
 Lehrstuhl Softwaretechnik @*
 Postfach 15 11 50 @*
-66041 Saarbrücken @*
+66041 SaarbrÃ¼cken @*
 GERMANY
 
 @noindent
@@ -971,10 +971,10 @@ manuals in both PDF and HTML formats.
 @cindex Contributors
 
 @auindex Zeller, Andreas
-@auindex Lütkehaus, Dorothea
+@auindex LÃ¼tkehaus, Dorothea
 @flindex ChangeLog
 @flindex TODO
-Dorothea Lütkehaus and Andreas Zeller were the original authors of
+Dorothea LÃ¼tkehaus and Andreas Zeller were the original authors of
 @DDD{}.  Many others have contributed to its development.  The
 files @file{ChangeLog} and @file{THANKS} in the @DDD{} distribution
 approximates a blow-by-blow account.
@@ -994,7 +994,7 @@ structures.  The @VSL{} interpreter and the Box library became part of
 Andreas' Diploma Thesis, a graphical syntax editor based on the
 Programming System Generator @acronym{PSG}.
 
-@auindex Lütkehaus, Dorothea
+@auindex LÃ¼tkehaus, Dorothea
 @cindex NORA
 @cindex Box library
 @cindex VSL
@@ -1003,7 +1003,7 @@ In 1992, the @VSL{} and Box libraries were recycled for the
 inference-based software development tool set, Andreas wrote a graph
 editor (based on @VSL{} and the Box libraries) and facilities
 for inter-process knowledge exchange.  Based on these tools,
-@emph{Dorothea Lütkehaus} (now @emph{Dorothea Krabiell}) realized @DDD{}
+@emph{Dorothea LÃ¼tkehaus} (now @emph{Dorothea Krabiell}) realized @DDD{}
 as her Diploma Thesis, 1994.
 
 The original @DDD{} had no source window; this was added by
@@ -1147,11 +1147,11 @@ information as well as a @GDB{} prompt.@footnote{Re-invoke @DDD{} with
 (@pxref{Choosing an Inferior Debugger})}
 
 @example
-GNU @value{DDD} Version @value{VERSION}, by Dorothea Lütkehaus and Andreas Zeller,
+GNU @value{DDD} Version @value{VERSION}, by Dorothea LÃ¼tkehaus and Andreas Zeller,
 maintained by Michael Eager and Stefan Eickeler.
-Copyright @copyright{} 1995-1999 Technische Universität Braunschweig, Germany.
-Copyright @copyright{} 1999-2001 Universität Passau, Germany.
-Copyright @copyright{} 2001 Universität des Saarlandes, Germany.
+Copyright @copyright{} 1995-1999 Technische UniversitÃ¤t Braunschweig, Germany.
+Copyright @copyright{} 1999-2001 UniversitÃ¤t Passau, Germany.
+Copyright @copyright{} 2001 UniversitÃ¤t des Saarlandes, Germany.
 Copyright @copyright{} 2001-2026 Free Software Foundation, Inc.
 Reading symbols from sample@dots{}done.
 (gdb) _

@@ -389,7 +389,7 @@ static void setup_version_info();
 static void setup_environment();
 static void setup_options(int& argc, const char *argv[],
                           std::vector<string>& saved_options, string& gdb_name,
-                          bool& gdb_name_is_command, bool& no_windows);
+                          bool& gdb_name_is_command);
 static void setup_command_tty();
 static void setup_ddd_version_warnings();
 static void setup_motif_version_warnings();
@@ -1948,18 +1948,16 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
         ddd_install_fatal(program_name); // Fatal error
     }
 
-    // Check if we are to run without windows
-    bool no_windows = false;
-
     // Don't run DDD setuid.  DDD invokes shell commands and even
     // shell scripts, such that all known problems of setuid shell
     // scripts apply.
     if (geteuid() != getuid())
-        no_windows = true;
+    {
+        std::cerr << argv[0] << ": refusing to run setuid\n";
+        return DDD_EXIT_FAILURE;
+    }
 
     // Check for special options:
-    // `--nw'   - no windows (GDB)
-    // `-L'     - no windows (XDB)
     // `--PLAY' - logplayer mode (DDD)
     // '--dlog'	- generate log file (DDD)
     // and options that would otherwise be eaten by Xt
@@ -1967,16 +1965,7 @@ ddd_exit_t pre_main_loop(int argc, char *argv[])
     string gdb_name = "";
     bool gdb_name_is_command = false;
     setup_options(argc, (const char**)argv, saved_options,
-                  gdb_name, gdb_name_is_command, no_windows);
-
-    // If we don't want windows, just start GDB.
-    if (no_windows)
-    {
-        argv[0] = CONST_CAST(char*,gdb_name.chars());
-        execvp(gdb_name.chars(), argv);
-        perror(gdb_name.chars());
-        return DDD_EXIT_FAILURE;
-    }
+                  gdb_name, gdb_name_is_command);
 
     // Initialize X toolkit
     Arg args[10];
@@ -7062,10 +7051,8 @@ static void setup_environment()
 // or from a debugger type option like `--gdb' (GDB_NAME_IS_COMMAND is false)
 static void setup_options(int& argc, const char *argv[],
                           std::vector<string>& saved_options, string& gdb_name,
-                          bool& gdb_name_is_command, bool& no_windows)
+                          bool& gdb_name_is_command)
 {
-    int gdb_option_pos = -1;
-    int gdb_option_offset = 2;
     int i;
     bool save = false;
 
@@ -7105,8 +7092,6 @@ static void setup_options(int& argc, const char *argv[],
         {
             gdb_name = argv[i + 1];
             gdb_name_is_command = true;
-            gdb_option_pos    = i;
-            gdb_option_offset = 2;
         }
 
 #if FIXED
@@ -7126,31 +7111,6 @@ static void setup_options(int& argc, const char *argv[],
         {
             gdb_name = arg.after('-', -1);
             gdb_name_is_command = false;
-            gdb_option_pos    = i;
-            gdb_option_offset = 1;
-        }
-
-        if (arg == "--nw" || arg == "-nw" || arg == "-L")
-        {
-            if (gdb_option_pos >= 0)
-            {
-                // Strip `--debugger NAME'/`--dbx'/`--gdb', etc.
-                for (int j = gdb_option_pos; 
-                     j <= argc - gdb_option_offset; j++)
-                {
-                    argv[j] = argv[j + gdb_option_offset];
-                }
-                argc -= gdb_option_offset;
-                i    -= gdb_option_offset;
-            }
-
-            // Strip `--nw'/`-L'
-            for (int j = i; j <= argc - 1; j++)
-                argv[j] = argv[j + 1];
-            argc -= 1;
-            i    -= 1;
-
-            no_windows = true;
         }
 
         if (arg == "--PLAY")
@@ -7165,45 +7125,42 @@ static void setup_options(int& argc, const char *argv[],
             logplayer(logname);
         }
 
-        if (!no_windows)
-        {
-            // Save some one-letter options that would be eaten by Xt:
-            // -b BPS  - Set the line speed to BPS (GDB)
-            // -c FILE - use FILE as a core dump to examine (GDB)
-            // -d DIR  - Add DIR to the path of search files (GDB, XDB)
-            // -e FILE - use FILE as executable file to execute (GDB)
-            // -e FILE - Redirect stderr to FILE (XDB)
-            // -i FILE - Redirect stdin to FILE (XDB)
-            // -I DIR  - Add DIR to the path of search files (DBX)
-            // -o FILE - Redirect stdout to FILE (XDB)
-            // -p FILE - Specify a playback FILE (XDB)
-            // -P PID  - Specify a process id PID (DBX, XDB)
-            // -r FILE - Specify a record FILE (XDB)
-            // -R FILE - Specify a restore state FILE (XDB)
-            // -s FILE - read symbol table (GDB)
-            // -s FILE - execute commands from FILE (DBX)
-            // -x FILE - execute commands from FILE (GDB)
+        // Save some one-letter options that would be eaten by Xt:
+        // -b BPS  - Set the line speed to BPS (GDB)
+        // -c FILE - use FILE as a core dump to examine (GDB)
+        // -d DIR  - Add DIR to the path of search files (GDB, XDB)
+        // -e FILE - use FILE as executable file to execute (GDB)
+        // -e FILE - Redirect stderr to FILE (XDB)
+        // -i FILE - Redirect stdin to FILE (XDB)
+        // -I DIR  - Add DIR to the path of search files (DBX)
+        // -o FILE - Redirect stdout to FILE (XDB)
+        // -p FILE - Specify a playback FILE (XDB)
+        // -P PID  - Specify a process id PID (DBX, XDB)
+        // -r FILE - Specify a record FILE (XDB)
+        // -R FILE - Specify a restore state FILE (XDB)
+        // -s FILE - read symbol table (GDB)
+        // -s FILE - execute commands from FILE (DBX)
+        // -x FILE - execute commands from FILE (GDB)
 
-            // Note: the following options are used by DDD:
-            // -h       - Help
-            // -l LOGIN - Login as LOGIN
-            // -v       - Show version
-            // -?       - Help
-            // -t       - Use TTY mode
-            // -f       - Use fullname mode
+        // Note: the following options are used by DDD:
+        // -h       - Help
+        // -l LOGIN - Login as LOGIN
+        // -v       - Show version
+        // -?       - Help
+        // -t       - Use TTY mode
+        // -f       - Use fullname mode
 #if RUNTIME_REGEX
-            static regex rxoptions("-[bcdeiIopPrRsx]");
+        static regex rxoptions("-[bcdeiIopPrRsx]");
 #endif
-            if (i < argc - 1 && arg.matches(rxoptions))
-            {
-                saved_options.push_back(arg);
-                saved_options.push_back(string(argv[i + 1]));
+        if (i < argc - 1 && arg.matches(rxoptions))
+        {
+            saved_options.push_back(arg);
+            saved_options.push_back(string(argv[i + 1]));
 
-                for (int j = i; j <= argc - 2; j++)
-                    argv[j] = argv[j + 2];
-                argc -= 2;
-                i    -= 2;
-            }
+            for (int j = i; j <= argc - 2; j++)
+                argv[j] = argv[j + 2];
+            argc -= 2;
+            i    -= 2;
         }
     }
 }

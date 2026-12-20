@@ -1998,11 +1998,6 @@ details.
 
 
 
-@item --nw
-Do not use the X window interface.  Start the inferior debugger on
-the local host.
-
-
 @item --perl
 Run Perl as inferior debugger.
 
